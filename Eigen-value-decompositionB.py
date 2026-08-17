@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 
 TOL = 1e-10
 
+
 # Sort eigenvalues by magnitude and keep conjugate pairs together
 def sort_eigenpairs(eigval, Q):
     n = len(eigval)
@@ -71,7 +72,7 @@ def pair_contribution(lam, q, p):
     )
 
 
-# Reconstruct using the first k valid eigenpairs
+# Reconstruct the image using the first k eigenpairs
 def reconstruct_evd(eigval, Q, Q_inv, k, n):
     Ak = np.zeros((n, n), dtype=np.float64)
     i = 0
@@ -105,10 +106,49 @@ def reconstruct_evd(eigval, Q, Q_inv, k, n):
             )
             i += 2
 
-    if not np.isrealobj(Ak):
-        raise ValueError("Reconstruction contains complex values.")
-
     return Ak
+
+
+# Verify the imaginary component independently
+def verify_reconstruction(eigval, Q, Q_inv, Ak, k):
+    Lambda_k = np.diag(eigval[:k])
+
+    complex_reconstruction = (
+        Q[:, :k] @ Lambda_k @ Q_inv[:k, :]
+    )
+
+    max_imaginary = np.max(
+        np.abs(complex_reconstruction.imag)
+    )
+
+    difference = np.max(
+        np.abs(
+            complex_reconstruction.real - Ak
+        )
+    )
+
+    print("Maximum imaginary magnitude:",
+          f"{max_imaginary:.3e}")
+
+    print("Difference from real reconstruction:",
+          f"{difference:.3e}")
+
+    if max_imaginary > 1e-8:
+        raise ValueError(
+            "Significant imaginary values found in reconstruction."
+        )
+
+    if difference > 1e-8:
+        raise ValueError(
+            "Real reconstruction does not match EVD result."
+        )
+
+    if not np.isfinite(Ak).all():
+        raise ValueError(
+            "Reconstruction contains invalid numerical values."
+        )
+
+    return max_imaginary
 
 
 # ---------------------------------------------------------
@@ -120,7 +160,9 @@ img = cv2.imread("cat_15.jpeg")
 if img is None:
     raise FileNotFoundError("Could not find 'cat_15.jpeg'.")
 
-A = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float64)
+A = cv2.cvtColor(
+    img, cv2.COLOR_BGR2GRAY
+).astype(np.float64)
 
 if A.shape[0] != A.shape[1]:
     raise ValueError("EVD requires a square image.")
@@ -130,7 +172,7 @@ print("Image size:", A.shape)
 
 
 # ---------------------------------------------------------
-# EVD: A = Q Lambda Q^(-1)
+# Eigenvalue decomposition: A = Q Lambda Q^(-1)
 # ---------------------------------------------------------
 
 eigval, Q = np.linalg.eig(A)
@@ -154,7 +196,7 @@ print("Selected EVD k values:", ks)
 
 
 # ---------------------------------------------------------
-# Reconstruct selected k values
+# Reconstruct and verify selected k values
 # ---------------------------------------------------------
 
 reconstructed = {}
@@ -166,23 +208,23 @@ for k in ks:
     )
 
     reconstructed[k] = Ak
-    error = np.linalg.norm(A - Ak, "fro")
-    errors[k] = error
-
-    pixels = Ak.flatten()
+    errors[k] = np.linalg.norm(A - Ak, "fro")
 
     print("\n------------------------------")
     print("k =", k)
     print("------------------------------")
-    print("Reconstructed dtype:", Ak.dtype)
-    print("Contains complex values:", np.iscomplexobj(Ak))
-    print("Is real-valued:", np.isrealobj(Ak))
-    print("Flattened dtype:", pixels.dtype)
-    print(
-        "Flattened pixels contain complex values:",
-        np.iscomplexobj(pixels)
+
+    max_imaginary = verify_reconstruction(
+        eigval, Q, Q_inv, Ak, k
     )
-    print("Frobenius error:", f"{error:.4f}")
+
+    print("Reconstructed dtype:", Ak.dtype)
+    print("Contains complex values:",
+          np.iscomplexobj(Ak))
+    print("Is real-valued:",
+          np.isrealobj(Ak))
+    print("Frobenius error:",
+          f"{errors[k]:.4f}")
 
 
 # ---------------------------------------------------------
@@ -228,7 +270,7 @@ plt.show()
 
 
 # ---------------------------------------------------------
-# Error for all valid k values
+# Frobenius error for all valid k values
 # ---------------------------------------------------------
 
 all_errors = []
@@ -237,13 +279,14 @@ for k in valid_k:
     Ak = reconstruct_evd(
         eigval, Q, Q_inv, k, n
     )
+
     all_errors.append(
         np.linalg.norm(A - Ak, "fro")
     )
 
 
 # ---------------------------------------------------------
-# Frobenius error vs k
+# Error vs k
 # ---------------------------------------------------------
 
 plt.figure(figsize=(8, 5))

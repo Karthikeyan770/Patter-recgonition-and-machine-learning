@@ -1,14 +1,30 @@
-This repository contains the Pattern Recognition and Machine Learning (PRML) Lab assignment on Eigenvalue Decomposition (EVD) and Singular Value Decomposition (SVD).
+This repository contains the coursework implementations for Pattern Recognition and Machine Learning, focusing on Eigenvalue Decomposition (EVD) and Singular Value Decomposition (SVD) for image reconstruction and low-rank approximation.
 
-The code demonstrates the use of EVD and SVD for image reconstruction and compression using different numbers of eigenvalues and singular values. 
-The reconstructed images are analyzed to observe the effects of low-rank approximation and reconstruction error.
+Contents
+Part A – SVD: Square and rectangular image decomposition and reconstruction.
+Part B – EVD: Eigenvalue-based image reconstruction with conjugate-pair handling and error analysis.
+Features
+Rank-(k) image reconstruction
+Frobenius norm reconstruction error
+Reconstruction and error visualization
+Error-versus-(k) analysis
+Verification of real-valued EVD reconstruction
+Requirements
+numpy
+opencv-python
+matplotlib
 
-The topics covered include Eigenvalue Decomposition (EVD), 
-Singular Value Decomposition (SVD), image reconstruction, 
-image compression, low-rank approximation, and reconstruction error analysis.
+Install with:
 
-Tools Used
-Python
-NumPy
-OpenCV
-Matplotlib
+pip install numpy opencv-python matplotlib
+Usage
+
+Run the required Python file:
+
+python Eigen-value-decompositionB.py
+python Singular-value-decoposition-Square.py
+python Singular-value-decompostion-rectangular.py
+
+Ensure the required image files are present in the repository directory.
+ 
+Coursework: Pattern Recognition and Machine Learning Laboratory
